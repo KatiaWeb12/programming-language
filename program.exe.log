@@ -1,0 +1,660 @@
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004F81DC (32-bit), Flags: Cmdre0, Thread: 0x1C28 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+# 3 0x76D19D47 in C:\WINDOWS\System32\msvcrt.dll: assert()
+
+# 4 0x0041F7E7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: addToken() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:55:
+
+     53: 
+     54:     assert(tokens);
+=>   55:     assert(text);
+     56: 
+     57:     Token* memory = (Token*)calloc(1, sizeof(Token));
+
+# 5 0x0041FD47 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: readDigit() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:148:
+
+    146:     }
+    147: 
+=>  148:     addToken(tokens, TOKEN_NUMBER, NULL, value);
+    149: 
+    150:     *i = (size_t)(end - sourceText);
+
+# 6 0x0041F669 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: lexicalAnalysis() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:28:
+
+     26:         if(isdigit(sourceText[i])){
+     27: 
+=>   28:             error = readDigit(tokens, sourceText, &i);
+     29:             if(error != ERR_OK) return error;
+     30: 
+
+# 7 0x00420150 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:35:
+
+     33:    }
+     34: 
+=>   35:    error = lexicalAnalysis(text, &tokens);
+     36:    if(error != ERR_OK) return error;
+     37: 
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 16:35:44, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 16:36:20
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib предупреждает:
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: Нарушение доступа к памяти.
+
+#1: Исключение EXCEPTION_ACCESS_VIOLATION (0xC0000005) при выполнении кода по адресу 0x76D4B653 в функции strcat(). Попытка прочесть данные по адресу NULL в модуле C:\WINDOWS\System32\msvcrt.dll. Спасибо _txUnhandledExceptionFilter(), что сообщил. Люблю его <3
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004F81DC (32-bit), Flags: Cmdre0, Thread: 0x5634 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x76D4B653 in C:\WINDOWS\System32\msvcrt.dll: strcat()
+
+# 1 0x0041FD25 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: readDigit() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:147:
+
+    145:     }
+    146: 
+=>  147:     addToken(tokens, TOKEN_NUMBER, NULL, value);
+    148: 
+    149:     *i = (size_t)(end - sourceText);
+
+# 2 0x0041F669 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: lexicalAnalysis() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:28:
+
+     26:         if(isdigit(sourceText[i])){
+     27: 
+=>   28:             error = readDigit(tokens, sourceText, &i);
+     29:             if(error != ERR_OK) return error;
+     30: 
+
+# 3 0x0042012E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:35:
+
+     33:    }
+     34: 
+=>   35:    error = lexicalAnalysis(text, &tokens);
+     36:    if(error != ERR_OK) return error;
+     37: 
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 16:37:44, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 16:37:48
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (11, 0x00): SIGSEGV: Доступ по неверному указателю. Ставьте ассерты! 
+
+Нарушение доступа к памяти.
+
+#1: Исключение EXCEPTION_ACCESS_VIOLATION (0xC0000005) при выполнении кода по адресу 0x76D4B653 в функции strcat(). Попытка прочесть данные по адресу NULL в модуле C:\WINDOWS\System32\msvcrt.dll. Спасибо _txUnhandledExceptionFilter(), что сообщил. Люблю его <3
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#2: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004F81DC (32-bit), Flags: Cmdre0, Thread: 0x5634 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x76D4B653 in C:\WINDOWS\System32\msvcrt.dll: strcat()
+
+# 1 0x0041FD25 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: readDigit() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:147:
+
+    145:     }
+    146: 
+=>  147:     addToken(tokens, TOKEN_NUMBER, NULL, value);
+    148: 
+    149:     *i = (size_t)(end - sourceText);
+
+# 2 0x0041F669 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: lexicalAnalysis() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/lexical-analysis.cpp:28:
+
+     26:         if(isdigit(sourceText[i])){
+     27: 
+=>   28:             error = readDigit(tokens, sourceText, &i);
+     29:             if(error != ERR_OK) return error;
+     30: 
+
+# 3 0x0042012E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:35:
+
+     33:    }
+     34: 
+=>   35:    error = lexicalAnalysis(text, &tokens);
+     36:    if(error != ERR_OK) return error;
+     37: 
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 16:37:44, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 16:37:48
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FB1E4 (32-bit), Flags: Cmdre0, Thread: 0x37D8 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x00420FD3 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:391:
+
+    389: 
+    390:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  391:         abort();
+    392:     }
+    393: }
+
+# 4 0x00420B48 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:293:
+
+    291:     readIdentifier(tokens, node->name);
+    292: 
+=>  293:     expect(tokens, "(");
+    294: 
+    295:     if (!checkType(tokens, TOKEN_RBRACKET)){
+
+# 5 0x00420DB8 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:343:
+
+    341:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    342: 
+=>  343:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+    344: 
+    345:     if (match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+# 6 0x004201AC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while(!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14: 
+     15:         root = appendChain(root, statement);
+
+# 7 0x0042177A in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:46:
+
+     44:    initBinaryTree(&tree);
+     45: 
+=>   46:    Node* root = parseProgram(&tokens);
+     47: 
+     48:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 20:25:05, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 20:25:10
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FB1E4 (32-bit), Flags: Cmdre0, Thread: 0x192C (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x00420FD7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:388:
+
+    386: 
+    387:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  388:         abort();
+    389:     }
+    390: }
+
+# 4 0x00420A90 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getCondition() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:272:
+
+    270:     node->keyword = KEYWORD_IF;
+    271: 
+=>  272:     expect(tokens, "(");
+    273: 
+    274:     node->left = parseExpression(tokens);
+
+# 5 0x00420D98 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:338:
+
+    336:     if (match(tokens, "РїРѕРІС‚РѕСЂСЏС‚СЊ")) return getFor(tokens);
+    337: 
+=>  338:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    339: 
+    340:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+
+# 6 0x0042063E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:138:
+
+    136:     while (!checkText(tokens, "РєРѕРЅРµС†") && !checkType(tokens, TOKEN_END)){
+    137: 
+=>  138:         Node* statement = parseStatement(tokens);
+    139: 
+    140:         chain = appendChain(chain, statement);
+
+# 7 0x00420C43 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:315:
+
+    313:     expect(tokens, "РґРµР»Р°С‚СЊ");
+    314: 
+=>  315:     node->left = parseBlock(tokens);
+    316: 
+    317:     expect(tokens, "РєРѕРЅРµС†");
+
+# 8 0x00420DBC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:340:
+
+    338:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    339: 
+=>  340:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+    341: 
+    342:     if (match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+# 9 0x004201AC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while(!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14: 
+     15:         root = appendChain(root, statement);
+
+#10 0x0042177E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:46:
+
+     44:    initBinaryTree(&tree);
+     45: 
+=>   46:    Node* root = parseProgram(&tokens);
+     47: 
+     48:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 20:28:38, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 20:28:41
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FB1E4 (32-bit), Flags: Cmdre0, Thread: 0x68EC (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x00420FE7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:390:
+
+    388: 
+    389:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  390:         abort();
+    391:     }
+    392: }
+
+# 4 0x00420889 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getReturn() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:207:
+
+    205:     node->keyword = KEYWORD_RETURN;
+    206: 
+=>  207:     expect(tokens, "(");
+    208: 
+    209:     node->left = parseExpression(tokens);
+
+# 5 0x00420D33 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:334:
+
+    332:     if (match(tokens, "РїСЂРѕС‡РёС‚Р°С‚СЊ")) return getConsoleInput(tokens);
+    333: 
+=>  334:     if (match(tokens, "РІРµСЂРЅСѓС‚СЊ")) return getReturn(tokens);
+    335: 
+    336:     if (match(tokens, "РїРѕРєР°")) return getWhile(tokens);
+
+# 6 0x0042063E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:138:
+
+    136:     while (!checkText(tokens, "РєРѕРЅРµС†") && !checkType(tokens, TOKEN_END)){
+    137: 
+=>  138:         Node* statement = parseStatement(tokens);
+    139: 
+    140:         chain = appendChain(chain, statement);
+
+# 7 0x00420AE5 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getCondition() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:282:
+
+    280:     expect(tokens, "С‚РѕРіРґР°");
+    281: 
+=>  282:     node->right = parseBlock(tokens);
+    283: 
+    284:     expect(tokens, "РєРѕРЅРµС†");
+
+# 8 0x00420DA8 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:340:
+
+    338:     if (match(tokens, "РїРѕРІС‚РѕСЂСЏС‚СЊ")) return getFor(tokens);
+    339: 
+=>  340:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    341: 
+    342:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+
+# 9 0x0042063E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:138:
+
+    136:     while (!checkText(tokens, "РєРѕРЅРµС†") && !checkType(tokens, TOKEN_END)){
+    137: 
+=>  138:         Node* statement = parseStatement(tokens);
+    139: 
+    140:         chain = appendChain(chain, statement);
+
+#10 0x00420C53 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:317:
+
+    315:     expect(tokens, "РґРµР»Р°С‚СЊ");
+    316: 
+=>  317:     node->left = parseBlock(tokens);
+    318: 
+    319:     expect(tokens, "РєРѕРЅРµС†");
+
+#11 0x00420DCC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:342:
+
+    340:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    341: 
+=>  342:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+    343: 
+    344:     if (match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+#12 0x004201AC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while(!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14: 
+     15:         root = appendChain(root, statement);
+
+#13 0x0042178E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:46:
+
+     44:    initBinaryTree(&tree);
+     45: 
+=>   46:    Node* root = parseProgram(&tokens);
+     47: 
+     48:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 20:34:57, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 20:40:31
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FB1E4 (32-bit), Flags: Cmdre0, Thread: 0x2480 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x00420FD7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:399:
+
+    397: 
+    398:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  399:         abort();
+    400:     }
+    401: }
+
+# 4 0x00420C38 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:324:
+
+    322:     }
+    323: 
+=>  324:     expect(tokens, "РґРµР»Р°С‚СЊ");
+    325: 
+    326:     node->left = parseBlock(tokens);
+
+# 5 0x00420DBC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:351:
+
+    349:     if (match(tokens, "РµСЃР»Рё")) return getCondition(tokens);
+    350: 
+=>  351:     if (match(tokens, "С„СѓРЅРєС†РёСЏ")) return getFunction(tokens);
+    352: 
+    353:     if (match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+# 6 0x004201AC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while (position < tokens->size - 1){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14: 
+     15:         root = appendChain(root, statement);
+
+# 7 0x0042177E in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:46:
+
+     44:    initBinaryTree(&tree);
+     45: 
+=>   46:    Node* root = parseProgram(&tokens);
+     47: 
+     48:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 13 2026 20:53:30, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 13 2026 20:53:33
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FE1E4 (32-bit), Flags: Cmdre0, Thread: 0x6C90 (Main), GetLastError(): 183 (Невозможно создать файл, так как он уже существует), errno: 22 (Invalid argument). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x0041EFBC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: stackDestroy() at c:/users/kate/desktop/ded-c_tasks/task5 stack/stack.cpp:186:
+
+    184: {
+    185: 
+=>  186:     ASSERT_OK(stk, stackDestroy);
+    187: 
+    188:     cleanData(stk);
+
+# 4 0x004243F3 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:60:
+
+     58:    }
+     59: 
+=>   60:    stackDestroy(&tokens);
+     61:    printf("Completed successfully!\n");
+     62: 
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 14 2026 22:01:31, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 14 2026 22:01:48
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x005001E4 (32-bit), Flags: Cmdre0, Thread: 0x358C (Main), GetLastError(): 183 (Невозможно создать файл, так как он уже существует), errno: 22 (Invalid argument). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x0041EFBC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: stackDestroy() at c:/users/kate/desktop/ded-c_tasks/task5 stack/stack.cpp:186:
+
+    184: {
+    185: 
+=>  186:     ASSERT_OK(stk, stackDestroy);
+    187: 
+    188:     cleanData(stk);
+
+# 4 0x004265A8 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:65:
+
+     63:    error = backend(&tree, "generated.asm");
+     64:    if (error != ERR_OK){
+=>   65:       stackDestroy(&tokens);
+     66:       free(text);
+     67:       return error;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 14 2026 23:55:51, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 14 2026 23:56:00
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
