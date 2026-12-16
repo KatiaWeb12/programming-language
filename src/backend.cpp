@@ -1,704 +1,819 @@
-ErrorCode backend(const BinaryTree_t* tree, const char* outputFile){
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <assert.h>
+#include <stddef.h>
 
-    assert(tree);
-    assert(outputFile);
+#include "../headers/lexical-analysis.h"
+#include "../headers/binary-tree.h"
+#include "../headers/frontend.h"
+#include "../headers/backend.h"
 
-    BackendContext context = {};
+int main(int argc, char** argv){
 
-    context.labelCounter = 0;
-    context.variablesCount = 0;
-    context.functionsCount = 0;
-    context.loopCount = 0;
+   if(argc != 3 || strcmp(argv[1], argv[2]) == 0){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_ARGUMENT", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
 
-    ErrorCode error = collectFunctions(&context, tree->root);
-    if(error != ERR_OK) return error;
-
-    if(findFunction(&context, "main") == NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL main-function", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    for(size_t i = 0; i < context.functionsCount; i++){
-
-        context.currentFunction = context.functions[i];
-
-        error = registerVariables(&context, context.functions[i]);
-        if(error != ERR_OK) return error;
-    }
-
-    context.output = NULL;
-    FOPEN(context.output, outputFile, "w");
-
-    error = generateProgram(&context);
-    if(error != ERR_OK) return error;
-
-    FCLOSE(context.output);
-
-    printf("BACKEND: ASM generated successfully\n");
-
-    return ERR_OK;
+   return backend(argv[1], argv[2]);
 }
 
-static size_t newLabel(BackendContext* context){
+ErrorCode backend(const char* inputFile, const char* outputFile){
 
-    return context->labelCounter++;
+   assert(inputFile);
+   assert(outputFile);
+
+   BackendContext context = {};
+
+   FILE* file = NULL;
+   FOPEN(file, inputFile, "rb");
+
+   Header header = {};
+
+   ErrorCode error = readHeader(file, &header);
+   if(error != ERR_OK){
+      FCLOSE(file);
+      return error;
+   }
+
+   context.namesCount = header.name_count;
+
+   error = readNames(file, &context);
+   if(error != ERR_OK){
+      FCLOSE(file);
+      return error;
+   }
+
+   context.root = readNode(file, &error, 0);
+
+   FCLOSE(file);
+
+   if(error != ERR_OK){
+      destroyBackendTree(context.root);
+      return error;
+   }
+
+   error = collectFunctionsRecursive(&context);
+   if(error != ERR_OK) {
+      destroyBackendTree(context.root);
+      return error;
+   }
+
+   context.output = NULL;
+   FOPEN(context.output, outputFile, "w");
+
+   error = generateProgram(&context);
+
+   FCLOSE(context.output);
+   destroyBackendTree(context.root);
+
+   return error;
 }
 
-static void writeLabel(BackendContext* context, size_t label){
+static ErrorCode readHeader(FILE* file, Header* header){
 
-    fprintf(context->output, ":L%u\n", label);
+   assert(file);
+   assert(header);
+
+   if(fread(header, sizeof(Header), 1, file) != 1){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
+
+   if(header->SIGNATURE != SIGNATURE_VALUE){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Incorrect SIGNATURE_VALUE", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
+
+   if(header->version != CURRENT_VERSION){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Incorrect version", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
+
+   return ERR_OK;
 }
 
-static void writeCommand(BackendContext* context, const char* command){
+static ErrorCode readNames(FILE* file, BackendContext* context){
 
-    fprintf(context->output, "%s\n", command);
+   assert(file);
+   assert(context);
+
+   for (size_t i = 0; i < context->namesCount; i++){
+
+      uint32_t length = 0;
+
+      if(fread(&length, sizeof(uint32_t), 1, file) != 1){
+         error_debug debugLogInfo = {};
+         ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+         printErrorIntoConsole(&debugLogInfo);
+         return ERR_INVALID_ARGUMENT;
+      }
+
+      if(length == 0 || length >= MAX_NAME_LENGTH){
+         error_debug debugLogInfo = {};
+         ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+         printErrorIntoConsole(&debugLogInfo);
+         return ERR_INVALID_ARGUMENT;
+      }
+
+      if(fread(context->names[i], sizeof(char), length, file) != length){
+         error_debug debugLogInfo = {};
+         ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+         printErrorIntoConsole(&debugLogInfo);
+         return ERR_INVALID_ARGUMENT;
+      }
+
+      context->names[i][length] = '\0';
+   }
+
+   return ERR_OK;
 }
 
-static void writeJump(BackendContext* context, const char* command, size_t label){
+static BackendNode* readNode(FILE* file, ErrorCode* error, size_t depth){
 
-    fprintf(context->output, "%s L%u\n", command, label);
+   assert(file);
+   assert(error);
+
+   if(depth >= BACKEND_MAX_DEPTH){
+      *error = ERR_INVALID_DATA;
+      return NULL;
+   }
+
+   BackendNode* node = (BackendNode*)calloc(1, sizeof(BackendNode));
+   if(node == NULL){
+      *error = ERR_OUT_OF_MEMORY;
+      return NULL;
+   }
+
+   if(fread(&node->data, sizeof(NodeData), 1, file) != 1){
+      free(node);
+      *error = ERR_INVALID_FORMAT;
+      return NULL;
+   }
+
+   if(node->data.family_state & childleft){
+
+      node->left = readNode(file, error, depth + 1);
+      if(*error != ERR_OK){
+         destroyBackendTree(node);
+         return NULL;
+      }
+   }
+
+   if(node->data.family_state & childright){
+
+      node->right = readNode(file, error, depth + 1);
+      if (*error != ERR_OK){
+         destroyBackendTree(node);
+         return NULL;
+      }
+   }
+
+   return node;
 }
 
-static size_t countChain(const Node* node){
+static void destroyBackendTree(BackendNode* node){
 
-    if(node == NULL) return 0;
+    if (node == NULL) return;
 
-    if(node->type != NODE_CHAIN) return 1;
+   destroyBackendTree(node->left);
+   destroyBackendTree(node->right);
 
-    return countChain(node->left) + countChain(node->right);
+   free(node);
 }
 
-static const Node* findFunction(const BackendContext* context, const char* name){
+static ErrorCode collectFunctionsRecursive(BackendContext* context){
+
+   assert(context);
+
+   BackendNode* node = context->root;
+
+   if(node == NULL) return ERR_OK;
+
+   if(node->data.type == PT_keyword && node->data.kw_type == KT_fn){
+
+      BackendFunction* function = &context->functions[context->functionsCount];
+
+      function->index = node->data.value;
+      function->node = node;
+
+      function->variablesCount = countVariables(node);
+
+      function->parametersCount = 0;
+      ErrorCode parameterError = collectParameters(function, node->left);
+      if(parameterError != ERR_OK) return parameterError;
+
+      context->functionsCount++;
+   }
+
+   ErrorCode error = collectFunctionsRecursive(context, node->left);
+   if (error != ERR_OK) return error;
+
+   return collectFunctionsRecursive(context, node->right);
+}
+
+static BackendFunction* findFunction(BackendContext* context, long long index){
+
+   assert(context);
+
+   for (size_t i = 0; i < context->functionsCount; i++){
+
+      if (context->functions[i].index == index) return &context->functions[i];
+   }
+
+   return NULL;
+}
+
+static size_t countVariables(const BackendNode* node){
+
+   if(node == NULL) return 0;
+
+   size_t count = 0;
+
+   if(node->data.type == PT_variable){
+
+      long long index = node->data.value - RESERVED_INDEXES;
+
+      if(index >= 0) count = (size_t)index + 1;
+   }
+
+   size_t leftCount = countVariables(node->left);
+   size_t rightCount = countVariables(node->right);
+
+   if(leftCount > count) count = leftCount;
+   if(rightCount > count) count = rightCount;
+
+   return count;
+}
+
+static ErrorCode loadVariable(BackendContext* context, long long index){
 
     assert(context);
-    assert(name);
 
-    for(size_t i = 0; i < context->functionsCount; i++){
+   if (index < RESERVED_INDEXES) {
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_ARGUMENT", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
 
-        if(strcmp(context->functions[i]->name, name) == 0) return context->functions[i];
-    }
+   long long offset = index - RESERVED_INDEXES + 2;
 
-    return NULL;
+   fprintf(context->output, "PUSH [RBX+%I64d]\n", offset);
+
+   return ERR_OK;
 }
 
-static ErrorCode collectFunctions(BackendContext* context, const Node* node){
+static ErrorCode storeVariable(BackendContext* context, long long index){
 
     assert(context);
 
-    if(node == NULL) return ERR_OK;
+   if(index < RESERVED_INDEXES){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_ARGUMENT", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
 
-    if(node->type == NODE_CHAIN){
+   long long offset = index - RESERVED_INDEXES + 2;
 
-        ErrorCode error = collectFunctions(context, node->left);
-        if(error != ERR_OK) return error;
+   fprintf(context->output, "POP [RBX+%I64d]\n", offset);
 
-        return collectFunctions(context, node->right);
-    }
-
-    if(node->type != NODE_FUNCTION){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "node->type != NODE_FUNCTION", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    if(context->functionsCount >= BACKEND_MAX_FUNCTIONS){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Unknown function", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    if(findFunction(context, node->name) != NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Unknown function", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    context->functions[context->functionsCount++] = node;
-
-    return ERR_OK;
+   return ERR_OK;
 }
 
-static long long findVariable(const BackendContext* context, const char* name){
+static ErrorCode generateProgram(BackendContext* context){
 
-    for(size_t i = 0; i < context->variablesCount; i++){
+   assert(context);
 
-        if(strcmp(context->variables[i].functionName, context->currentFunction->name) == 0 &&
-            strcmp(context->variables[i].variableName, name) == 0){
+   BackendFunction* mainFunction = findFunction(context, 0);
+   if(mainFunction == NULL){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL mainFunction", ERR_INVALID_DATA);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_DATA;
+   };
 
-            return (long long)context->variables[i].index;
-        }
-    }
+   fprintf(context->output, "JMP __start\n");
 
-    return -1;
+   for(size_t i = 0; i < context->functionsCount; i++){
+
+      ErrorCode error = writeFunction(context, &context->functions[i]);
+      if(error != ERR_OK) return error;
+   }
+
+   fprintf(context->output, ":__start\n");
+
+   fprintf(context->output, "PUSH 0\n");
+   fprintf(context->output, "POP RBX\n");
+
+   fprintf(context->output, "PUSH %u\n", BACKEND_FRAME_BASE);
+   fprintf(context->output, "POP RDX\n");
+
+   if(mainFunction->parametersCount != 0){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL mainFunction", ERR_INVALID_DATA);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_DATA;
+   };
+
+   fprintf(context->output, "CALL F_0\n");
+
+   fprintf(context->output, "HLT\n:__frame_overflow\nHLT\n");
+
+   return ERR_OK;
 }
 
-static ErrorCode addVariable(BackendContext* context, const char* name){
-
-    assert(context);
-    assert(name);
-
-    if(findVariable(context, name) >= 0) return ERR_OK;
-
-    if(context->variablesCount >= BACKEND_MAX_VARIABLES){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "more than BACKEND_MAX_VARIABLES", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    BackendVariable* variable = &context->variables[context->variablesCount];
-
-    strcpy(variable->functionName, context->currentFunction->name);
-    strcpy(variable->variableName, name);
-
-    variable->index = context->variablesCount + 1;
-    context->variablesCount++;
-
-    return ERR_OK;
-}
-
-static ErrorCode registerVariables(BackendContext* context, const Node* node){
+static ErrorCode writeExpression(BackendContext* context, const BackendNode* node){
 
     assert(context);
 
-    if(node == NULL) return ERR_OK;
+   if (node == NULL) {
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_ARGUMENT);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_INVALID_ARGUMENT;
+   }
 
-    ErrorCode error = ERR_OK;
+   switch (node->data.type) {
+      case PT_literal: {
 
-    if(node->type == NODE_VARIABLE){
+         fprintf(context->output, "PUSH %I64d\n", (long long)node->data.value);
+         return ERR_OK;
+      }
+      case PT_variable:
 
-        error = addVariable(context, node->name);
-        if(error != ERR_OK) return error;
-    }
+         return loadVariable(context, node->data.value);
 
-    if(node->type == NODE_OPERATOR && node->op == OP_ASSIGN){
+      case PT_operator: {
 
-        error = addVariable(context, node->name);
-        if(error != ERR_OK) return error;
-    }
+         if(node->data.op_type == OP_ASSIGN) {
 
-    if(node->type == NODE_KEYWORD && node->keyword == KEYWORD_INPUT){
-
-        error = addVariable(context, node->name);
-        if(error != ERR_OK) return error;
-    }
-
-    if(node->type == NODE_FUNCTION){
-
-        for(size_t i = 0; i < node->paramCount; i++){
-
-            error = addVariable(context, node->params[i]);
-            if(error != ERR_OK) return error;
-        }
-    }
-
-    error = registerVariables(context, node->left);
-    if(error != ERR_OK) return error;
-
-    return registerVariables(context, node->right);
-}
-
-static ErrorCode getVariableOffset(const BackendContext* context, const char* name, long long* offset){
-
-    assert(context);
-    assert(name);
-    assert(offset);
-
-    long long index = findVariable(context, name);
-
-    if (index < 0){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Unknown function", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    *offset = index;
-
-    return ERR_OK;
-}
-
-static ErrorCode loadVariable(BackendContext* context, const char* name){
-
-    long long offset = 0;
-
-    ErrorCode error = getVariableOffset(context, name, &offset);
-    if(error != ERR_OK) return error;
-
-    fprintf(context->output, "PUSH [RAX+%I64d]\n", offset);
-
-    return ERR_OK;
-}
-
-static ErrorCode storeVariable(BackendContext* context, const char* name){
-
-    assert(context);
-    assert(name);
-
-    long long offset = 0;
-
-    ErrorCode error = getVariableOffset(context, name, &offset);
-    if(error != ERR_OK) return error;
-
-    fprintf(context->output, "POP [RAX+%I64d]\n", offset);
-
-    return ERR_OK;
-}
-
-static ErrorCode writeArguments(BackendContext* context, const Node* node){
-
-    assert(context);
-
-    if(node == NULL) return ERR_OK;
-
-    if(node->type == NODE_CHAIN){
-
-        ErrorCode error = writeArguments(context, node->left);
-        if(error != ERR_OK)return error;
-
-        return writeArguments(context, node->right);
-    }
-
-    return writeExpression(context, node);
-}
-
-static ErrorCode writeCall(BackendContext* context, const Node* node){
-
-    assert(context);
-    assert(node);
-
-    if(strcmp(node->name, "input") == 0){
-
-        if(node->left != NULL){
-            error_debug debugLogInfo = {};
-            ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL left child", ERR_INVALID_DATA);
-            printErrorIntoConsole(&debugLogInfo);
-            return ERR_INVALID_DATA;
-        }
-
-        writeCommand(context, "IN");
-
-        return ERR_OK;
-    }
-
-    if(strcmp(node->name, "sqrt") == 0 || strcmp(node->name, "to_fp") == 0 || strcmp(node->name, "to_int") == 0){
-
-        if(countChain(node->left) != 1){
-            error_debug debugLogInfo = {};
-            ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_DATA);
-            printErrorIntoConsole(&debugLogInfo);
-            return ERR_INVALID_DATA;
-        }
-
-        ErrorCode error = writeArguments(context, node->left);
-        if(error != ERR_OK) return error;
-
-        if(strcmp(node->name, "sqrt") == 0) writeCommand(context, "SQRT");
-
-        else if(strcmp(node->name, "to_fp") == 0) writeCommand(context, "TO_FP");
-
-        else writeCommand(context, "TO_INT");
-
-        return ERR_OK;
-    }
-
-    const Node* function = findFunction(context, node->name);
-
-    if(function == NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    if(countChain(node->left) != function->paramCount){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    ErrorCode error = writeArguments(context, node->left);
-    if(error != ERR_OK) return error;
-
-    fprintf(context->output, "CALL F_%s\n", node->name);
-
-    return ERR_OK;
-}
-
-static ErrorCode writeExpression(BackendContext* context, const Node* node){
-
-    assert(context);
-    assert(node);
-
-    switch(node->type){
-
-        case NODE_LITERAL:{
-            fprintf(context->output, "PUSH %I64d\n", node->value);
-            return ERR_OK;
-        }
-
-        case NODE_VARIABLE:
-            return loadVariable(context, node->name);
-
-        case NODE_CALL:
-            return writeCall(context, node);
-
-        case NODE_OPERATOR: {
-
-            if(node->op == OP_ASSIGN){
-                error_debug debugLogInfo = {};
-                ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "node->op == OP_ASSIGN", ERR_INVALID_DATA);
-                printErrorIntoConsole(&debugLogInfo);
-                return ERR_INVALID_DATA;
-            }
-
-            if(node->left == NULL || node->right == NULL){
-                error_debug debugLogInfo = {};
-                ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL left/right", ERR_INVALID_DATA);
-                printErrorIntoConsole(&debugLogInfo);
-                return ERR_INVALID_DATA;
+            if(node->left == NULL || node->right == NULL || node->left->data.type != PT_variable) {
+                  return ERR_INVALID_DATA;
             }
 
             ErrorCode error = writeExpression(context, node->right);
             if(error != ERR_OK) return error;
 
-            error = writeExpression(context, node->left);
+            error = storeVariable(context, node->left->data.value);
             if(error != ERR_OK) return error;
 
-            switch(node->op){
+            return loadVariable(context, node->left->data.value);
+         }
 
-                case OP_ADD:
-                    writeCommand(context, "ADD");
-                    break;
-
-                case OP_SUB:
-                    writeCommand(context, "SUB");
-                    break;
-                case OP_MUL:
-                    writeCommand(context, "MUL");
-                    break;
-
-                case OP_DIV:
-                    writeCommand(context, "DIV");
-                    break;
-
-                case OP_ASSIGN:
-                    return ERR_INVALID_DATA;
-                default:
-                    return ERR_INVALID_DATA;
-            }
+         if(node->data.op_type == OP_SQUARE || node->data.op_type == OP_SIN || node->data.op_type == OP_COS || node->data.op_type == OP_RAM_READ){
+            if(!node->left || node->right) return ERR_INVALID_DATA;
+            ErrorCode error = writeExpression(context, node->left);
+            if(error != ERR_OK) return error;
+            const char* code = node->data.op_type == OP_SQUARE ? "POP RCX\nPUSH RCX\nPUSH RCX\nMUL\n" : node->data.op_type == OP_SIN ? "SIN\n" : node->data.op_type == OP_COS ? "COS\n" : "POP RCX\nPUSH [RCX]\n";
+            fputs(code, context->output);
             return ERR_OK;
-        }
-        case NODE_CHAIN:
-        case NODE_KEYWORD:
-        case NODE_FUNCTION:
-            return ERR_INVALID_DATA;
-
-        default:
-            return ERR_INVALID_DATA;
-    }
-}
-
-static ErrorCode writeAssignment(BackendContext* context, const Node* node){
-
-    assert(context);
-    assert(node);
-
-    if(node->left == NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL left child", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    ErrorCode error = writeExpression(context, node->left);
-    if(error != ERR_OK) return error;
-
-    return storeVariable(context, node->name);
-}
-
-static ErrorCode writeIf(BackendContext* context, const Node* node){
-
-    assert(context);
-    assert(node);
-
-    if(node->right == NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL right child", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    size_t elseLabel = newLabel(context);
-    size_t endLabel = newLabel(context);
-
-    ErrorCode error = writeExpression(context, node->right);
-    if(error != ERR_OK) return error;
-
-    writeCommand(context, "PUSH 0");
-    writeJump(context, "JE", elseLabel);
-
-    const Node* trueBlock = node->left;
-    const Node* falseBlock = NULL;
-
-    if(trueBlock != NULL && trueBlock->type == NODE_KEYWORD && trueBlock->keyword == KEYWORD_BRANCH){
-
-        falseBlock = trueBlock->right;
-        trueBlock = trueBlock->left;
-    }
-
-    error = writeStatement(context, trueBlock);
-    if(error != ERR_OK) return error;
-
-    if(falseBlock != NULL){
-
-        writeJump(context, "JMP", endLabel);
-        writeLabel(context, elseLabel);
-
-        error = writeStatement(context, falseBlock);
-        if(error != ERR_OK) return error;
-
-        writeLabel(context, endLabel);
-    }
-    else writeLabel(context, elseLabel);
-
-    return ERR_OK;
-}
-
-static ErrorCode writeWhile(BackendContext* context, const Node* node){
-
-    assert(context);
-    assert(node);
-
-    if(node->right == NULL){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL right child", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    size_t startLabel = newLabel(context);
-    size_t endLabel = newLabel(context);
-
-    writeLabel(context, startLabel);
-
-    ErrorCode error = writeExpression(context, node->right);
-    if(error != ERR_OK) return error;
-
-    writeCommand(context, "PUSH 0");
-    writeJump(context, "JE", endLabel);
-
-    if(context->loopCount >= BACKEND_MAX_LOOPS){
-        error_debug debugLogInfo = {};
-        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, ">= BACKEND_MAX_LOOPS", ERR_INVALID_DATA);
-        printErrorIntoConsole(&debugLogInfo);
-        return ERR_INVALID_DATA;
-    }
-
-    context->loopStart[context->loopCount] = startLabel;
-    context->loopEnd[context->loopCount] = endLabel;
-
-    context->loopCount++;
-
-    error = writeStatement(context, node->left);
-    if(error != ERR_OK)return error;
-
-    context->loopCount--;
-
-    writeJump(context, "JMP", startLabel);
-    writeLabel(context, endLabel);
-
-    return ERR_OK;
-}
-
-static ErrorCode writeStatement(BackendContext* context, const Node* node){
-
-    assert(context);
-
-    if(node == NULL) return ERR_OK;
-
-    switch(node->type){
-
-        case NODE_CHAIN: {
-
-            ErrorCode error = writeStatement(context, node->left);
+         }
+         if(node->data.op_type == OP_RAM_WRITE){
+            ErrorCode error = writeExpression(context, node->left);
             if(error != ERR_OK) return error;
-
-            return writeStatement(context, node->right);
-        }
-
-        case NODE_OPERATOR:
-
-            if(node->op == OP_ASSIGN) return writeAssignment(context, node);
-            return ERR_INVALID_DATA;
-
-        case NODE_CALL: {
-
-            ErrorCode error = writeCall(context, node);
+            error = writeExpression(context, node->right);
             if(error != ERR_OK) return error;
-
-            writeCommand(context, "POP RBX");
-
+            fputs("POP RAX\nPOP RCX\nPUSH RAX\nPOP [RCX]\nPUSH RAX\n", context->output);
             return ERR_OK;
-        }
+         }
+         if(node->left == NULL || node->right == NULL) {
 
-        case NODE_KEYWORD:
+            error_debug debugLogInfo = {};
+            ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_ARGUMENT);
+            printErrorIntoConsole(&debugLogInfo);
+            return ERR_INVALID_ARGUMENT;
+         }
 
-            switch(node->keyword){
+         ErrorCode error = writeExpression(context, node->left);
+         if (error != ERR_OK) return error;
 
-                case KEYWORD_PRINT: {
+         error = writeExpression(context, node->right);
+         if (error != ERR_OK) return error;
 
-                    ErrorCode error = writeExpression(context, node->left);
-                    if(error != ERR_OK) return error;
+         switch (node->data.op_type) {
 
-                    writeCommand(context, "OUT");
+            case OP_ADD:
 
-                    return ERR_OK;
-                }
+               fprintf(context->output, "ADD\n");
+               break;
 
-                case KEYWORD_INPUT: {
+            case OP_SUB:
 
-                    writeCommand(context, "IN");
+               fprintf(context->output, "SUB\n");
+               break;
 
-                    return storeVariable(context, node->name);
-                }
+            case OP_MUL:
 
-                case KEYWORD_RETURN: {
+               fprintf(context->output, "MUL\n");
+               break;
 
-                    if(node->left == NULL){
-                        error_debug debugLogInfo = {};
-                        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL left child", ERR_INVALID_DATA);
-                        printErrorIntoConsole(&debugLogInfo);
-                        return ERR_INVALID_DATA;
-                    }
+            case OP_DIV:
 
-                    ErrorCode error = writeExpression(context, node->left);
-                    if(error != ERR_OK) return error;
+               fprintf(context->output, "DIV\n");
+               break;
 
-                    writeCommand(context, "RET");
+            default:
+               return ERR_INVALID_DATA;
+         }
 
-                    return ERR_OK;
-                }
+         return ERR_OK;
+      }
 
-                case KEYWORD_IF:
-                    return writeIf(context, node);
+      case PT_call:
+         return writeCall(context, node);
 
-                case KEYWORD_WHILE:
-                    return writeWhile(context, node);
+      case PT_keyword:
+      case PT_chain:
+         return ERR_INVALID_DATA;
 
-                case KEYWORD_BRANCH:{
-                    error_debug debugLogInfo = {};
-                    ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "Unknown function", ERR_INVALID_DATA);
-                    printErrorIntoConsole(&debugLogInfo);
-                    return ERR_INVALID_DATA;
-                }
+      default:
+         return ERR_INVALID_DATA;
+   }
+}
 
-                case KEYWORD_VAR: {
+static size_t newLabel(BackendContext* context){
 
-                    if(node->left == NULL){
-                        error_debug debugLogInfo = {};
-                        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL left child", ERR_INVALID_DATA);
-                        printErrorIntoConsole(&debugLogInfo);
-                        return ERR_INVALID_DATA;
-                    }
+   return context->labelCounter++;
+}
 
-                    if(node->left->type != NODE_VARIABLE){
-                        error_debug debugLogInfo = {};
-                        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "!= NODE_VARIABLE", ERR_INVALID_DATA);
-                        printErrorIntoConsole(&debugLogInfo);
-                        return ERR_INVALID_DATA;
-                    }
+static void writeLabel(BackendContext* context, size_t label){
 
-                    if(node->right == NULL){
-                        error_debug debugLogInfo = {};
-                        ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "NULL right child", ERR_INVALID_DATA);
-                        printErrorIntoConsole(&debugLogInfo);
-                        return ERR_INVALID_DATA;
-                    }
+   fprintf(context->output, ":L%u\n", label);
+}
 
-                    ErrorCode error = writeExpression(context, node->right);
-                    if(error != ERR_OK) return error;
+static void writeJump(BackendContext* context, const char* command, size_t label){
 
-                    return storeVariable(context, node->left->name);
-                }
-                case KEYWORD_FUNCTION:
-                    return ERR_INVALID_DATA;
-                default:
-                    return ERR_INVALID_DATA;
+   fprintf(context->output, "%s L%u\n", command, label);
+}
+
+static ErrorCode writeIf(BackendContext* context, const BackendNode* node){
+
+   assert(context);
+   assert(node);
+   assert(node->right);
+
+   size_t elseLabel = newLabel(context);
+   size_t endLabel = newLabel(context);
+
+   ErrorCode error = writeExpression(context, node->right);
+   if(error != ERR_OK) return error;
+
+   fprintf(context->output, "PUSH 0\n");
+
+   writeJump(context, "JAE", elseLabel);
+
+   const BackendNode* trueBlock = node->left;
+   const BackendNode* falseBlock = NULL;
+
+   if(trueBlock != NULL && trueBlock->data.type == PT_keyword && trueBlock->data.kw_type == KT_branch){
+
+      trueBlock = trueBlock->left;
+      falseBlock = trueBlock->right;
+   }
+
+   error = writeStatement(context, trueBlock);
+   if (error != ERR_OK) return error;
+
+   if(falseBlock != NULL){
+
+      writeJump(context, "JMP", endLabel);
+
+      writeLabel(context, elseLabel);
+
+      error = writeStatement(context, falseBlock);
+      if(error != ERR_OK) return error;
+
+      writeLabel(context, endLabel);
+   }
+
+   else writeLabel(context, elseLabel);
+
+   return ERR_OK;
+}
+
+static ErrorCode writeWhile(BackendContext* context, const BackendNode* node){
+
+   assert(node);
+   assert(node->right);
+
+   size_t startLabel = newLabel(context);
+   size_t endLabel = newLabel(context);
+
+   writeLabel(context, startLabel);
+
+   ErrorCode error = writeExpression(context, node->right);
+   if(error != ERR_OK) return error;
+
+   fprintf(context->output, "PUSH 0\n");
+
+   writeJump(context, "JAE", endLabel);
+
+   context->loopStart[context->loopCount] = startLabel;
+   context->loopEnd[context->loopCount] = endLabel;
+
+   context->loopCount++;
+
+   error = writeStatement(context,node->left);
+
+   context->loopCount--;
+
+   if (error != ERR_OK) return error;
+
+   writeJump(context, "JMP", startLabel);
+
+   writeLabel(context, endLabel);
+
+   return ERR_OK;
+}
+
+static ErrorCode writeStatement(BackendContext* context, const BackendNode* node){
+
+   assert(context);
+
+   if(node == NULL) return ERR_OK;
+
+   switch(node->data.type){
+
+      case PT_chain: {
+
+         ErrorCode error = writeStatement(context, node->left);
+         if(error != ERR_OK) return error;
+
+         return writeStatement(context, node->right);
+      }
+
+      case PT_keyword: {
+
+         switch(node->data.kw_type){
+
+            case KT_if:
+               return writeIf(context, node);
+
+            case KT_while:
+               return writeWhile(context, node);
+
+            case KT_var: {
+
+               if (node->left == NULL || node->right == NULL || node->left->data.type != PT_variable){
+                  error_debug debugLogInfo = {};
+                  ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_INVALID_DATA", ERR_INVALID_DATA);
+                  printErrorIntoConsole(&debugLogInfo);
+                  return ERR_INVALID_DATA;
+               }
+
+               ErrorCode error = writeExpression(context, node->right);
+               if (error != ERR_OK) return error;
+
+               return storeVariable(context, node->left->data.value);
             }
-        case NODE_LITERAL:
-        case NODE_VARIABLE:
-        case NODE_FUNCTION:
-            return ERR_INVALID_DATA;
-        default:
-            return ERR_INVALID_DATA;
-    }
+
+            case KT_showwindow: fprintf(context->output, "SHOWWINDOW\n"); return ERR_OK;
+            case KT_draw: fprintf(context->output, "DRAW\n"); return ERR_OK;
+            case KT_branch:
+               return ERR_INVALID_DATA;
+
+            case KT_return: {
+
+               if(node->left == NULL){
+                  error_debug debugLogInfo = {};
+                  ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+                  printErrorIntoConsole(&debugLogInfo);
+                  return ERR_INVALID_ARGUMENT;
+               }
+
+               ErrorCode error = writeExpression(context, node->left);
+               if(error != ERR_OK) return error;
+
+               fprintf(context->output, "POP RAX\n");
+
+               writeFrameEpilogue(context);
+
+               fprintf(context->output, "RET\n");
+
+               return ERR_OK;
+            }
+
+            case KT_fn:
+            default:
+               return ERR_INVALID_DATA;
+         }
+      }
+
+      case PT_operator:
+      case PT_call:{
+
+         ErrorCode error = writeExpression(context, node);
+         if(error != ERR_OK) return error;
+
+         fprintf(context->output, "POP RAX\n");
+         return ERR_OK;
+      }
+
+      case PT_literal:
+      case PT_variable:
+      default:
+         return ERR_INVALID_DATA;
+   }
 }
 
-static ErrorCode writeParameters(BackendContext* context, const Node* function){
+static ErrorCode writeFunction(BackendContext* context, BackendFunction* function){
 
-    assert(context);
-    assert(function);
+   assert(context);
+   assert(function);
 
-    for(size_t i = function->paramCount; i > 0; i--){
+   fprintf(context->output, ":F_%I64d\n", function->index);
 
-        ErrorCode error = storeVariable(context, function->params[i - 1]);
+   ErrorCode error = writeFramePrologue(context, function);
+   if(error != ERR_OK) return error;
+
+   error = writeStatement(context, function->node->right);
+   if (error != ERR_OK) return error;
+
+   fprintf(context->output, "PUSH 0\n");
+   fprintf(context->output, "POP RAX\n");
+
+   writeFrameEpilogue(context);
+
+   fprintf(context->output, "RET\n");
+
+   return ERR_OK;
+}
+
+static ErrorCode collectParameters(BackendFunction* function, const BackendNode* node){
+
+   if(node == NULL) return ERR_OK;
+
+   if(node->data.type == PT_chain){
+
+      ErrorCode error = collectParameters(function, node->left);
+      if(error != ERR_OK) return error;
+
+      return collectParameters(function, node->right);
+   }
+
+   if(node->data.type != PT_variable || node->data.value < (long long)RESERVED_INDEXES
+      || function->parametersCount >= MAX_PARAMS){
+
+         error_debug debugLogInfo = {};
+         ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "No input-file", ERR_INVALID_ARGUMENT);
+         printErrorIntoConsole(&debugLogInfo);
+         return ERR_INVALID_ARGUMENT;
+      };
+
+   function->parameters[function->parametersCount++] = node->data.value;
+
+   return ERR_OK;
+}
+
+static ErrorCode writeFramePrologue(BackendContext* context, BackendFunction* function){
+
+   assert(context);
+   assert(function);
+
+   fprintf(context->output, "PUSH RDX\nPUSH %u\nADD\nPUSH %u\nJB __frame_overflow\n",
+            function->variablesCount + 2, BACKEND_FRAME_LIMIT);
+   fprintf(context->output, "PUSH RBX\n");
+   fprintf(context->output, "POP [RDX]\n");
+
+   fprintf(context->output, "PUSH RDX\n");
+   fprintf(context->output, "POP [RDX+1]\n");
+
+   fprintf(context->output, "PUSH RDX\n");
+   fprintf(context->output, "POP RBX\n");
+
+   fprintf(context->output, "PUSH RDX\n");
+   fprintf(context->output, "PUSH %u\n", (function->variablesCount + 2));
+
+   fprintf(context->output, "ADD\n");
+   fprintf(context->output, "POP RDX\n");
+
+   for(size_t i = 0; i < function->variablesCount; i++) fprintf(context->output, "PUSH 0\nPOP [RBX+%u]\n", i+2);
+
+   for(size_t i = function->parametersCount; i > 0; i--){
+
+      ErrorCode error = storeVariable(context, function->parameters[i-1]);
+      if(error != ERR_OK) return error;
+   }
+
+   return ERR_OK;
+}
+
+static void writeFrameEpilogue(BackendContext* context){
+
+   assert(context);
+
+   fprintf(context->output, "PUSH RAX\n");
+   fprintf(context->output, "POP RCX\n");
+
+   fprintf(context->output, "PUSH [RBX]\n");
+   fprintf(context->output, "POP RAX\n");
+
+   fprintf(context->output, "PUSH [RBX+1]\n");
+   fprintf(context->output, "POP RDX\n");
+
+   fprintf(context->output, "PUSH RAX\n");
+   fprintf(context->output, "POP RBX\n");
+
+   fprintf(context->output, "PUSH RCX\n");
+   fprintf(context->output, "POP RAX\n");
+}
+
+static size_t countArguments(const BackendNode* node) {
+
+   if(node == NULL) return 0;
+
+   if(node->data.type == PT_chain) return countArguments(node->left) +countArguments(node->right);
+
+   return 1;
+}
+
+static ErrorCode writeArguments(BackendContext* context, const BackendNode* node){
+
+   assert(context);
+
+   if(node == NULL) return ERR_OK;
+
+   if(node->data.type == PT_chain) {
+
+      ErrorCode error = writeArguments(context, node->left);
+      if (error != ERR_OK) return error;
+
+      return writeArguments(context, node->right);
+   }
+
+   return writeExpression(context, node);
+}
+
+static ErrorCode writeCall(BackendContext* context, const BackendNode* node){
+
+   assert(context);
+   assert(node);
+
+   long long index = node->data.value;
+
+   if(index == FUNC_PRINT){
+
+      if(countArguments(node->left) != 1) return ERR_INVALID_ARGUMENT;
+
+      ErrorCode error = writeArguments(context, node->left);
+      if(error != ERR_OK) return error;
+
+      fprintf(context->output, "OUT\nPUSH 0\n");
+
+      return ERR_OK;
+   }
+
+   if(index == FUNC_INPUT){
+
+        if(node->left != NULL) return ERR_INVALID_ARGUMENT;
+
+        fprintf(context->output, "IN\n");
+
+        return ERR_OK;
+   }
+
+    if(index == FUNC_SQRT || index == FUNC_TO_FP || index == FUNC_TO_INT){
+        if(countArguments(node->left) != 1) return ERR_INVALID_ARGUMENT;
+        ErrorCode error = writeArguments(context, node->left);
         if(error != ERR_OK) return error;
+        fprintf(context->output, "%s\n", index == FUNC_SQRT ? "SQUARE" : index == FUNC_TO_FP ? "TO_FP" : "TO_INT");
+        return ERR_OK;
     }
+    if(index < 0) return ERR_INVALID_DATA;
 
-    return ERR_OK;
-}
 
-static ErrorCode writeFunction(BackendContext* context, const Node* function){
+   BackendFunction* function = findFunction(context, index);
 
-    assert(context);
-    assert(function);
-    assert(function->type == NODE_FUNCTION);
+   if(function == NULL)
+        return ERR_NOT_FOUND;
 
-    context->currentFunction = function;
+   size_t argumentsCount = countArguments(node->left);
 
-    fprintf(context->output, ":F_%s\n", function->name);
+   if(argumentsCount != function->parametersCount)
+        return ERR_INVALID_ARGUMENT;
 
-    ErrorCode error = writeParameters(context, function);
-    if(error != ERR_OK) return error;
+   ErrorCode error = writeArguments(context, node->left);
 
-    error = writeStatement(context, function->right);
-    if(error != ERR_OK) return error;
+   if(error != ERR_OK) return error;
 
-    writeCommand(context, "PUSH 0");
-    writeCommand(context, "RET");
+   fprintf(
+        context->output,
+        "CALL F_%I64d\n",
+        function->index
+   );
 
-    return ERR_OK;
-}
+   fprintf(context->output, "PUSH RAX\n");
 
-static ErrorCode generateProgram(BackendContext* context){
-
-    assert(context);
-
-    writeCommand(context, "JMP __start");
-
-    for(size_t i = 0; i < context->functionsCount; i++){
-
-        const Node* function = context->functions[i];
-
-        ErrorCode error = writeFunction(context, function);
-        if(error != ERR_OK) return error;
-    }
-
-    fprintf(context->output, ":__start\n");
-
-    writeCommand(context, "PUSH 0");
-    writeCommand(context, "POP RAX");
-
-    writeCommand(context, "CALL F_main");
-
-    writeCommand(context, "HLT");
-
-    return ERR_OK;
+   return ERR_OK;
 }

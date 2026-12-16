@@ -658,3 +658,867 @@ Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
 Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
 
 --------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x005001E4 (32-bit), Flags: Cmdre0, Thread: 0x2788 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x00420D55 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:361:
+
+    359: 
+    360:     printf("Unknown instruction '%s'\n", currentToken(tokens)->text);
+=>  361:     abort();
+    362: }
+    363: 
+
+# 4 0x0042061D in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:151:
+
+    149:         if (alternativeEndWord != NULL && checkText(tokens, alternativeEndWord)) break;
+    150: 
+=>  151:         Node* statement = parseStatement(tokens);
+    152: 
+    153:         if (statement == NULL) return NULL;
+
+# 5 0x0042098F in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getCondition() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:262:
+
+    260:     if (match(tokens, "РёРЅР°С‡Рµ")){
+    261: 
+=>  262:         falseBlock = parseBlock(tokens, "РєР°РЅРёРєСѓР»С‹", NULL);
+    263:     }
+    264: 
+
+# 6 0x00420CE8 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:354:
+
+    352:     if(match(tokens, "РїРѕРєР° РЅРµ РѕС‚С‡РёСЃР»РёР»СЃСЏ")) return getWhile(tokens);
+    353: 
+=>  354:     if(match(tokens, "РµСЃР»Рё РїРѕРІРµР·С‘С‚")) return getCondition(tokens);
+    355: 
+    356:     if(match(tokens, "РЅР°С‡Р°С‚СЊ СЃРµРјРµСЃС‚СЂ")) return getFunction(tokens);
+
+# 7 0x0042061D in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:151:
+
+    149:         if (alternativeEndWord != NULL && checkText(tokens, alternativeEndWord)) break;
+    150: 
+=>  151:         Node* statement = parseStatement(tokens);
+    152: 
+    153:         if (statement == NULL) return NULL;
+
+# 8 0x00420BBA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:333:
+
+    331:     node->left = parameters;
+    332: 
+=>  333:     node->right = parseBlock(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ", NULL);
+    334: 
+    335:     expect(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ");
+
+# 9 0x00420D0C in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:356:
+
+    354:     if(match(tokens, "РµСЃР»Рё РїРѕРІРµР·С‘С‚")) return getCondition(tokens);
+    355: 
+=>  356:     if(match(tokens, "РЅР°С‡Р°С‚СЊ СЃРµРјРµСЃС‚СЂ")) return getFunction(tokens);
+    357: 
+    358:     if(match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+#10 0x00420175 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while (!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14: 
+     15:         if (statement == NULL) return NULL;
+
+#11 0x00426926 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:48:
+
+     46:    initBinaryTree(&tree);
+     47: 
+=>   48:    Node* root = parseProgram(&tokens);
+     49: 
+     50:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 15 2026 00:14:53, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 15 2026 00:33:56
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x005011E4 (32-bit), Flags: Cmdre0, Thread: 0x19A0 (Main), GetLastError(): 183 (Невозможно создать файл, так как он уже существует), errno: 22 (Invalid argument). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x0041EFBC in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: stackDestroy() at c:/users/kate/desktop/ded-c_tasks/task5 stack/stack.cpp:186:
+
+    184: {
+    185: 
+=>  186:     ASSERT_OK(stk, stackDestroy);
+    187: 
+    188:     cleanData(stk);
+
+# 4 0x00426A95 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:64:
+
+     62:    error = backend(&tree, "generated.asm");
+     63:    if (error != ERR_OK){
+=>   64:       stackDestroy(&tokens);
+     65:       free(text);
+     66:       return error;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 15 2026 11:04:37, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 15 2026 11:05:08
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FF1E4 (32-bit), Flags: Cmdre0, Thread: 0x4DC0 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x0042114D in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:440:
+
+    438: 
+    439:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  440:         abort();
+    441:     }
+    442: }
+
+# 4 0x00420922 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getVar() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:189:
+
+    187:     node->op = OP_ASSIGN;
+    188: 
+=>  189:     expect(tokens, "РІ");
+    190: 
+    191:     node->left = parseAddSub(tokens);
+
+# 5 0x004202F0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:26:
+
+     24:     assert(tokens);
+     25: 
+=>   26:     if(match(tokens, "РїРѕР»РѕР¶РёС‚СЊ С€РїР°СЂРіР°Р»РєСѓ")) return getVar(tokens);
+     27: 
+     28:     if(match(tokens, "СЃРґР°С‚СЊ Р·Р°РґР°РЅРёРµ")) return getPrint(tokens);
+
+# 6 0x00420886 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:172:
+
+    170:         if (alternativeEndWord != NULL && checkText(tokens, alternativeEndWord)) break;
+    171: 
+=>  172:         Node* statement = parseStatement(tokens);
+    173:         if (statement == NULL) return NULL;
+    174: 
+
+# 7 0x00420E20 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:350:
+
+    348: 
+    349:     node->left = parameters;
+=>  350:     node->right = parseBlock(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ", NULL);
+    351: 
+    352:     expect(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ");
+
+# 8 0x004203D7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:38:
+
+     36:     if(match(tokens, "РµСЃР»Рё РїРѕРІРµР·С‘С‚")) return getCondition(tokens);
+     37: 
+=>   38:     if(match(tokens, "РЅР°С‡Р°С‚СЊ СЃРµРјРµСЃС‚СЂ")) return getFunction(tokens);
+     39: 
+     40:     if(match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+# 9 0x00420262 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while (!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14:         if (statement == NULL) return NULL;
+     15: 
+
+#10 0x00424A62 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:47:
+
+     45:    initBinaryTree(&tree);
+     46: 
+=>   47:    Node* root = parseProgram(&tokens);
+     48: 
+     49:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 15 2026 14:38:53, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 15 2026 14:38:59
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FF1E4 (32-bit), Flags: Cmdre0, Thread: 0x5984 (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+
+# 3 0x0042114D in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: expect() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:440:
+
+    438: 
+    439:         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
+=>  440:         abort();
+    441:     }
+    442: }
+
+# 4 0x00420922 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getVar() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:189:
+
+    187:     node->op = OP_ASSIGN;
+    188: 
+=>  189:     expect(tokens, "РІ");
+    190: 
+    191:     node->left = parseAddSub(tokens);
+
+# 5 0x004202F0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:26:
+
+     24:     assert(tokens);
+     25: 
+=>   26:     if(match(tokens, "РїРѕР»РѕР¶РёС‚СЊ С€РїР°СЂРіР°Р»РєСѓ")) return getVar(tokens);
+     27: 
+     28:     if(match(tokens, "СЃРґР°С‚СЊ Р·Р°РґР°РЅРёРµ")) return getPrint(tokens);
+
+# 6 0x00420886 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:172:
+
+    170:         if (alternativeEndWord != NULL && checkText(tokens, alternativeEndWord)) break;
+    171: 
+=>  172:         Node* statement = parseStatement(tokens);
+    173:         if (statement == NULL) return NULL;
+    174: 
+
+# 7 0x00420E20 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: getFunction() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:350:
+
+    348: 
+    349:     node->left = parameters;
+=>  350:     node->right = parseBlock(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ", NULL);
+    351: 
+    352:     expect(tokens, "Р·Р°РєСЂС‹С‚СЊ СЃРµСЃСЃРёСЋ");
+
+# 8 0x004203D7 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseStatement() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:38:
+
+     36:     if(match(tokens, "РµСЃР»Рё РїРѕРІРµР·С‘С‚")) return getCondition(tokens);
+     37: 
+=>   38:     if(match(tokens, "РЅР°С‡Р°С‚СЊ СЃРµРјРµСЃС‚СЂ")) return getFunction(tokens);
+     39: 
+     40:     if(match(tokens, "РІС‹Р·РІР°С‚СЊ")) return parseCall(tokens);
+
+# 9 0x00420262 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: parseProgram() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/recursive-descent.cpp:13:
+
+     11:     while (!checkType(tokens, TOKEN_END)){
+     12: 
+=>   13:         Node* statement = parseStatement(tokens);
+     14:         if (statement == NULL) return NULL;
+     15: 
+
+#10 0x00424A62 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:47:
+
+     45:    initBinaryTree(&tree);
+     46: 
+=>   47:    Node* root = parseProgram(&tokens);
+     48: 
+     49:    tree.root = root;
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 15 2026 14:38:53, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 15 2026 14:40:53
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x005011E4 (32-bit), Flags: Cmdre0, Thread: 0x5CC (Main). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+# 3 0x76D19D47 in C:\WINDOWS\System32\msvcrt.dll: assert()
+
+# 4 0x00426E63 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: chooseColor() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:167:
+
+    165: static const char* chooseColor(int type){
+    166: 
+=>  167:     assert(type);
+    168: 
+    169:     switch(type){
+
+# 5 0x00426C42 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:79:
+
+     77:     getNodeLabel(node, label);
+     78: 
+=>   79:     const char* color = chooseColor(node->type);
+     80: 
+     81:     fprintf(file,
+
+# 6 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 7 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+# 8 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+# 9 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#10 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#11 0x00426B70 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: formPicture() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:61:
+
+     59:     fprintf(graphicCodeFile, "%s", GRAPHIC_SETTINGS);
+     60: 
+=>   61:     recordGraphicBlock(binaryTree->root, graphicCodeFile);
+     62: 
+     63:     fprintf(graphicCodeFile, "\n}\n");
+
+#12 0x00426A1A in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: createDebugImage() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:33:
+
+     31:     assert(binaryTree);
+     32: 
+=>   33:     ErrorCode error = formPicture(binaryTree);
+     34:     if (error != ERR_OK) return error;
+     35: 
+
+#13 0x004270E0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:51:
+
+     49:    tree.root = root;
+     50: 
+=>   51:    createDebugImage(&tree);
+     52: 
+     53:    stackDestroy(&tokens);
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 16 2026 10:18:47, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 16 2026 10:19:03
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x005011E4 (32-bit), Flags: Cmdre0, Thread: 0x3030 (Main), GetLastError(): 183 (Невозможно создать файл, так как он уже существует). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+# 3 0x76D19D47 in C:\WINDOWS\System32\msvcrt.dll: assert()
+
+# 4 0x00426E63 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: chooseColor() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:167:
+
+    165: static const char* chooseColor(int type){
+    166: 
+=>  167:     assert(type);
+    168: 
+    169:     switch(type){
+
+# 5 0x00426C42 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:79:
+
+     77:     getNodeLabel(node, label);
+     78: 
+=>   79:     const char* color = chooseColor(node->type);
+     80: 
+     81:     fprintf(file,
+
+# 6 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 7 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 8 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 9 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#10 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#11 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#12 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#13 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#14 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#15 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#16 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#17 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#18 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#19 0x00426D08 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#20 0x00426CF0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#21 0x00426B70 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: formPicture() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:61:
+
+     59:     fprintf(graphicCodeFile, "%s", GRAPHIC_SETTINGS);
+     60: 
+=>   61:     recordGraphicBlock(binaryTree->root, graphicCodeFile);
+     62: 
+     63:     fprintf(graphicCodeFile, "\n}\n");
+
+#22 0x00426A1A in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: createDebugImage() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:33:
+
+     31:     assert(binaryTree);
+     32: 
+=>   33:     ErrorCode error = formPicture(binaryTree);
+     34:     if (error != ERR_OK) return error;
+     35: 
+
+#23 0x004270E0 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:51:
+
+     49:    tree.root = root;
+     50: 
+=>   51:    createDebugImage(&tree);
+     52: 
+     53:    stackDestroy(&tokens);
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 16 2026 10:18:47, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 16 2026 10:20:15
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------
+
+--------------------------------------------------
+TXLib соболезнует...
+
+Программа: C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe,
+
+ВНЕЗАПНО: signal (22, 0x00): SIGABRT: Аварийное завершение программы, вызвана функция abort(). 
+
+С помощью функции signal() вы можете сами обработать эту ошибку.
+
+#1: TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400], Instance: 0x004FF1E4 (32-bit), Flags: Cmdre0, Thread: 0x5D08 (Main), GetLastError(): 183 (Невозможно создать файл, так как он уже существует). 
+
+--------------------------------------------------
+Стек вызовов:
+
+# 0 0x0040B361 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: (anonymous namespace)::TX::_txOnSignal() at C:/Users/Kate/TX/TXLib.h:11343
+# 1 0x76D18F03 in C:\WINDOWS\System32\msvcrt.dll: raise()
+# 2 0x76D1D3CB in C:\WINDOWS\System32\msvcrt.dll: abort()
+# 3 0x76D19D47 in C:\WINDOWS\System32\msvcrt.dll: assert()
+
+# 4 0x00424FBB in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: chooseColor() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:187:
+
+    185: static const char* chooseColor(int type){
+    186: 
+=>  187:     assert(type);
+    188: 
+    189:     switch(type){
+
+# 5 0x00424D34 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:79:
+
+     77:     getNodeLabel(node, label);
+     78: 
+=>   79:     const char* color = chooseColor(node->type);
+     80: 
+     81:     fprintf(file,
+
+# 6 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 7 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 8 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+# 9 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#10 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#11 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#12 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#13 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#14 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#15 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#16 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#17 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#18 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#19 0x00424DFA in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:103:
+
+    101: 
+    102:     recordGraphicBlock(node->left, file);
+=>  103:     recordGraphicBlock(node->right, file);
+    104: 
+    105: }
+
+#20 0x00424DE2 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: recordGraphicBlock() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:102:
+
+    100:     }
+    101: 
+=>  102:     recordGraphicBlock(node->left, file);
+    103:     recordGraphicBlock(node->right, file);
+    104: 
+
+#21 0x00424C62 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: formPicture() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:61:
+
+     59:     fprintf(graphicCodeFile, "%s", GRAPHIC_SETTINGS);
+     60: 
+=>   61:     recordGraphicBlock(binaryTree->root, graphicCodeFile);
+     62: 
+     63:     fprintf(graphicCodeFile, "\n}\n");
+
+#22 0x00424B0C in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: createDebugImage() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/src/graphics.cpp:33:
+
+     31:     assert(binaryTree);
+     32: 
+=>   33:     ErrorCode error = formPicture(binaryTree);
+     34:     if (error != ERR_OK) return error;
+     35: 
+
+#23 0x00425238 in C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe: main() at C:/Users/Kate/Desktop/DED-C_Tasks/Task 10 lang/main.cpp:51:
+
+     49:    tree.root = root;
+     50: 
+=>   51:    createDebugImage(&tree);
+     52: 
+     53:    stackDestroy(&tokens);
+
+--------------------------------------------------
+Developed with:
+
+The Dumb Artist Library (TX Library)
+TXLib [Ver: 00173a, Rev: 175, Date: 2025-12-31 23:02:50 +0400]
+Copyright (C) Ded (Ilya Dedinsky, http://txlib.ru) <mail@txlib.ru>
+See license on: http://txlib.ru
+
+TXLib file:	C:\Users\Kate\TX\TXLib.h
+Compiled:	Dec 16 2026 11:55:13, GNU g++ 4.8.1, std=201103L, MinGW Runtime 3.20, 32-bit, Debug
+Started:	Dec 16 2026 12:06:18
+
+Run file:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang\program.exe
+Directory:	C:\Users\Kate\Desktop\DED-C_Tasks\Task 10 lang
+
+--------------------------------------------------

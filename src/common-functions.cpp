@@ -4,6 +4,8 @@ char* readSourceFile(const char* filename);
 
 char* readSourceFile(const char* filename){
 
+    assert(filename);
+
     FILE* file = fopen(filename, "r");
     if (file == NULL) return NULL;
 
@@ -11,7 +13,7 @@ char* readSourceFile(const char* filename){
     stat(filename, &fileInfo);
     size_t fileSize = fileInfo.st_size;
 
-    if (fileSize == 0) {
+    if (fileSize == 0){
         FCLOSE(file);
         return NULL;
     }

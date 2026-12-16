@@ -8,10 +8,9 @@ Node* parseProgram(stack_t* tokens){
 
     Node* root = NULL;
 
-    while (!checkType(tokens, TOKEN_END)){
+    while(!checkType(tokens, TOKEN_END)){
 
         Node* statement = parseStatement(tokens);
-
         if (statement == NULL) return NULL;
 
         root = appendChain(root, statement);
@@ -20,18 +19,48 @@ Node* parseProgram(stack_t* tokens){
     return root;
 }
 
+Node* parseStatement(stack_t* tokens){
+
+    assert(tokens);
+
+    if(match(tokens, "положить шпаргалку")) return getVar(tokens);
+
+    if(match(tokens, "сдать задание")) return getPrint(tokens);
+
+    if(match(tokens, "получить задание")) return getConsoleInput(tokens);
+
+    if(match(tokens, "вернуть матпомощью")) return getReturn(tokens);
+
+    if(match(tokens, "пока не отчислился")) return getWhile(tokens);
+
+    if(match(tokens, "если повезёт")) return getCondition(tokens);
+
+    if(match(tokens, "начать семестр")) return getFunction(tokens);
+
+    if(match(tokens, "вызвать")) return parseCall(tokens);
+
+    if(match(tokens, "открыть общагу")) return getShowWindow(tokens);
+
+    if(match(tokens, "показать конспект")) return getDraw(tokens);
+
+    if(match(tokens, "записать в конспект")) return getRamWrite(tokens);
+
+    printf("Unknown instruction '%s'\n", currentToken(tokens)->text);
+    abort();
+}
+
 static Node* parseAddSub(stack_t* tokens){
 
     assert(tokens);
 
     Node* left = parseMulDiv(tokens);
 
-    while (true){
+    while(true){
 
         OperatorType op;
 
-        if (match(tokens, "добавить к стипендии")) op = OP_ADD;
-        else if (match(tokens, "отнять у студента")) op = OP_SUB;
+        if(match(tokens, "добавить к стипендии")) op = OP_ADD;
+        else if(match(tokens, "отнять у студента")) op = OP_SUB;
         else break;
 
         Node* right = parseMulDiv(tokens);
@@ -70,6 +99,25 @@ static Node* parsePrimary(stack_t* tokens){
 
     if(match(tokens, "вызвать")) return parseCall(tokens);
 
+    if(match(tokens, "подсмотреть в конспекте")) return getRamRead(tokens);
+
+    if(match(tokens, "возвести в квадрат")) return parseMathFunction(tokens, OP_SQUARE);
+
+    if(match(tokens, "синус")) return parseMathFunction(tokens, OP_SIN);
+
+    if(match(tokens, "косинус")) return parseMathFunction(tokens, OP_COS);
+
+    if(checkType(tokens, TOKEN_LBRACKET)){
+
+        position++;
+
+        Node* expression = parseAddSub(tokens);
+
+        expectType(tokens, TOKEN_RBRACKET);
+
+        return expression;
+    }
+
     if(checkType(tokens, TOKEN_NUMBER)){
 
         Node* node = createNode(NODE_LITERAL);
@@ -101,8 +149,7 @@ static Node* parseCall(stack_t* tokens){
     assert(tokens);
 
     Node* node = createNode(NODE_CALL);
-
-    if (node == NULL) return NULL;
+    if(node == NULL) return NULL;
 
     readIdentifier(tokens, node->name);
 
@@ -142,20 +189,31 @@ static Node* parseBlock(stack_t* tokens, const char* endWord, const char* altern
 
     Node* chain = NULL;
 
-    while (!checkType(tokens, TOKEN_END)){
+    while(!checkType(tokens, TOKEN_END)){
 
         if (checkText(tokens, endWord)) break;
-
         if (alternativeEndWord != NULL && checkText(tokens, alternativeEndWord)) break;
 
         Node* statement = parseStatement(tokens);
-
         if (statement == NULL) return NULL;
 
         chain = appendChain(chain, statement);
     }
 
     return chain;
+}
+
+static Node* parseMathFunction(stack_t* tokens, OperatorType op){
+
+    assert(tokens);
+
+    expectType(tokens, TOKEN_LBRACKET);
+
+    Node* argument = parsePrimary(tokens);
+
+    expectType(tokens, TOKEN_RBRACKET);
+
+    return createOperator(op, argument, NULL);
 }
 
 static Node* getVar(stack_t* tokens){
@@ -166,13 +224,12 @@ static Node* getVar(stack_t* tokens){
 
     node->op = OP_ASSIGN;
 
+    node->left = parseAddSub(tokens);
+
     expect(tokens, "в");
-
-    readIdentifier(tokens, node->name);
-
     expect(tokens, "карман");
 
-    node->left = parseAddSub(tokens);
+    readIdentifier(tokens, node->name);
 
     return node;
 }
@@ -221,8 +278,7 @@ static Node* getWhile(stack_t* tokens){
     assert(tokens);
 
     Node* node = createNode(NODE_KEYWORD);
-
-    if (node == NULL) return NULL;
+    if(node == NULL) return NULL;
 
     node->keyword = KEYWORD_WHILE;
 
@@ -299,18 +355,17 @@ static Node* getFunction(stack_t* tokens){
 
     Node* parameters = NULL;
 
-    if (!checkText(tokens, "ботай")){
+    if(!checkText(tokens, "ботай")){
 
-        while (true){
+        while(true){
 
-            if (node->paramCount >= MAX_PARAMS){
+            if(node->paramCount >= MAX_PARAMS){
                 printf("Too many parameters in function\n");
                 abort();
             }
 
             Node* parameter = createNode(NODE_VARIABLE);
-
-            if (parameter == NULL) return NULL;
+            if(parameter == NULL) return NULL;
 
             readIdentifier(tokens, parameter->name);
 
@@ -329,7 +384,6 @@ static Node* getFunction(stack_t* tokens){
     expect(tokens, "ботай");
 
     node->left = parameters;
-
     node->right = parseBlock(tokens, "закрыть сессию", NULL);
 
     expect(tokens, "закрыть сессию");
@@ -337,28 +391,58 @@ static Node* getFunction(stack_t* tokens){
     return node;
 }
 
-Node* parseStatement(stack_t* tokens){
+static Node* getRamWrite(stack_t* tokens){
 
     assert(tokens);
 
-    if(match(tokens, "положить шпаргалку")) return getVar(tokens);
+    expectType(tokens, TOKEN_LSQUARE);
 
-    if(match(tokens, "сдать задание")) return getPrint(tokens);
+    Node* address = parseAddSub(tokens);
 
-    if(match(tokens, "получить задание")) return getConsoleInput(tokens);
+    expectType(tokens, TOKEN_RSQUARE);
 
-    if(match(tokens, "вернуть матпомощью")) return getReturn(tokens);
+    expect(tokens, "значение");
 
-    if(match(tokens, "пока не отчислился")) return getWhile(tokens);
+    Node* value = parseAddSub(tokens);
 
-    if(match(tokens, "если повезёт")) return getCondition(tokens);
+    return createOperator(OP_RAM_WRITE, address, value);
+}
 
-    if(match(tokens, "начать семестр")) return getFunction(tokens);
+static Node* getRamRead(stack_t* tokens){
 
-    if(match(tokens, "вызвать")) return parseCall(tokens);
+    assert(tokens);
 
-    printf("Unknown instruction '%s'\n", currentToken(tokens)->text);
-    abort();
+    expectType(tokens, TOKEN_LSQUARE);
+
+    Node* address = parseAddSub(tokens);
+
+    expectType(tokens, TOKEN_RSQUARE);
+
+    return createOperator(OP_RAM_READ, address, NULL);
+}
+
+static Node* getShowWindow(stack_t* tokens){
+
+    assert(tokens);
+
+    Node* node = createNode(NODE_KEYWORD);
+    if(node == NULL) return NULL;
+
+    node->keyword = KEYWORD_SHOWWINDOW;
+
+    return node;
+}
+
+static Node* getDraw(stack_t* tokens){
+
+    assert(tokens);
+
+    Node* node = createNode(NODE_KEYWORD);
+    if(node == NULL) return NULL;
+
+    node->keyword = KEYWORD_DRAW;
+
+    return node;
 }
 
 static const Token* currentToken(stack_t* tokens){
@@ -396,16 +480,16 @@ static bool match(stack_t* tokens, const char* phrase){
 
     const char* ptr = phrase;
 
-    while (*ptr != '\0'){
+    while(*ptr != '\0'){
 
-        while (*ptr && isspace(*ptr)) ptr++;
+        while(*ptr && isspace(*ptr)) ptr++;
 
-        if (*ptr == '\0') break;
+        if(*ptr == '\0') break;
 
         char word[TOKEN_TEXT_SIZE] = "";
         size_t j = 0;
 
-        while (*ptr && !isspace((unsigned char)*ptr)){
+        while (*ptr && !isspace(*ptr)){
 
             if (j >= TOKEN_TEXT_SIZE - 1){
                 position = savedPosition;
@@ -427,7 +511,6 @@ static bool match(stack_t* tokens, const char* phrase){
         if (token == NULL || strcmp(token->text, word) != 0){
 
             position = savedPosition;
-
             return false;
         }
 
@@ -442,7 +525,7 @@ static void expect(stack_t* tokens, const char* word){
     assert(tokens);
     assert(word);
 
-    if (!match(tokens, word)) {
+    if(!match(tokens, word)){
 
         printf("Error: expected '%s', got '%s'\n", word, currentToken(tokens)->text);
         abort();
@@ -476,7 +559,6 @@ static Node* createOperator(OperatorType op, Node* left, Node* right){
     node->op = op;
 
     node->left = left;
-
     node->right = right;
 
     return node;
@@ -485,7 +567,6 @@ static Node* createOperator(OperatorType op, Node* left, Node* right){
 static Node* appendChain(Node* chain, Node* itemValue){
 
     if (itemValue == NULL) return chain;
-
     if (chain == NULL) return itemValue;
 
     if (chain->type != NODE_CHAIN){
@@ -505,10 +586,7 @@ static Node* appendChain(Node* chain, Node* itemValue){
         current = current->right;
     }
 
-    if (current->right == NULL){
-
-        current->right = itemValue;
-    }
+    if (current->right == NULL) current->right = itemValue;
     else{
 
         Node* newChain = createNode(NODE_CHAIN);

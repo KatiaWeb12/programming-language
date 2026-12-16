@@ -4,6 +4,7 @@ static void transliterate(const char* source, char* destination);
 static const char* transliterateChar(unsigned char symbol);
 static void getNodeLabel(Node* node, char* buffer);
 ErrorCode createDebugImage(BinaryTree_t* binaryTree);
+static const char* chooseColor(int type);
 
 const char* GRAPHIC_SETTINGS = "digraph BinaryTree {\n"
         "graph ["
@@ -75,15 +76,17 @@ static void recordGraphicBlock(Node* node, FILE* file){
     char label[MAX_NAME_LENGTH] = "";
     getNodeLabel(node, label);
 
+    const char* color = chooseColor(node->type);
+
     fprintf(file,
-            "node%p [fillcolor=\"#FFC0FF\", label = \"%s\";]\n",
+            "node%p [fillcolor=\"%s\", label = \"%s\";]\n",
             (const void*)node,
-            label);
+            color, label);
 
     if(node->left != NULL){
         fprintf(file,
             "\tnode%p -> node%p "
-            "[color=\"#1947bd\", label=\"da\"];\n",
+            "[color=\"#1947bd\"];\n",
             (const void*)node,
             (const void*)node->left);
     }
@@ -91,7 +94,7 @@ static void recordGraphicBlock(Node* node, FILE* file){
     if(node->right != NULL){
         fprintf(file,
             "\tnode%p -> node%p "
-            "[color=\"#1947bd\", label=\"net\"];\n",
+            "[color=\"#1947bd\"];\n",
             (const void*)node,
             (const void*)node->right);
     }
@@ -142,6 +145,26 @@ static void getNodeLabel(Node* node, char* buffer){
                     sprintf(buffer, "ASSIGN");
                     break;
 
+                case OP_RAM_READ:
+                    sprintf(buffer, "RAM READ");
+                    break;
+
+                case OP_RAM_WRITE:
+                    sprintf(buffer, "RAM WRITE");
+                    break;
+
+                case OP_SQUARE:
+                    sprintf(buffer, "SQUARE");
+                    break;
+
+                case OP_SIN:
+                    sprintf(buffer, "SIN");
+                    break;
+
+                case OP_COS:
+                    sprintf(buffer, "COS");
+                    break;
+
                 default: break;
             }
 
@@ -156,5 +179,35 @@ static void getNodeLabel(Node* node, char* buffer){
             break;
 
         default: break;
+    }
+}
+
+static const char* chooseColor(int type){
+
+    switch(type){
+
+        case NODE_LITERAL:
+            return "#ffdc9b";
+
+        case NODE_VARIABLE:
+            return "#84efff";
+
+        case NODE_OPERATOR:
+            return "#ff9ddd";
+
+        case NODE_CHAIN:
+            return "#c7bdff";
+
+        case NODE_CALL:
+            return "#a6ffc8";
+
+        case NODE_KEYWORD:
+            return "#e7fc85";
+
+        case NODE_FUNCTION:
+            return "#f09aff";
+
+        default:
+            return NULL;
     }
 }

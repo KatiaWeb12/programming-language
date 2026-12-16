@@ -2,7 +2,6 @@ const size_t MAX_PARAMS = 16;
 const size_t MAX_NAME_LENGTH = 128;
 
 enum NodeType{
-
     NODE_LITERAL,
     NODE_VARIABLE,
     NODE_OPERATOR,
@@ -10,7 +9,6 @@ enum NodeType{
     NODE_CALL,
     NODE_KEYWORD,
     NODE_FUNCTION
-
 };
 
 enum OperatorType{
@@ -18,10 +16,14 @@ enum OperatorType{
     OP_SUB,
     OP_MUL,
     OP_DIV,
-
     OP_ASSIGN,
-};
 
+    OP_RAM_READ,
+    OP_RAM_WRITE,
+    OP_SQUARE,
+    OP_SIN,
+    OP_COS
+};
 
 enum KeywordType{
     KEYWORD_IF       = 0,
@@ -29,16 +31,13 @@ enum KeywordType{
     KEYWORD_FUNCTION = 2,
     KEYWORD_VAR      = 3,
     KEYWORD_RETURN   = 4,
-    KEYWORD_BRANCH   = 5,
-
+    KEYWORD_BRANCH   = 5, // for else
     KEYWORD_INPUT = 6,
     KEYWORD_PRINT = 7,
-};
 
-// struct Variables{
-//     size_t variablesCount;
-//     char *varArr[MAX_VARIABLES_COUNT];
-// };
+    KEYWORD_SHOWWINDOW = 8,
+    KEYWORD_DRAW = 9
+};
 
 struct Node{
     NodeType type;
@@ -50,9 +49,8 @@ struct Node{
 
     Node *left;
     Node *right;
-    Node *parent;
 
-    char params[MAX_PARAMS][MAX_NAME_LENGTH];
+    char params[MAX_PARAMS][MAX_NAME_LENGTH]; //for functions
     size_t paramCount;
 };
 

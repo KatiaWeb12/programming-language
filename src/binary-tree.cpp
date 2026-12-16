@@ -18,9 +18,24 @@ Node* createNode(NodeType type){
    return node;
 }
 
+static ErrorCode allocateMemoryForNode(Node** treeNode){
+
+   Node *memory = (Node *)calloc(1, sizeof(Node));
+   if(memory == NULL){
+      error_debug debugLogInfo = {};
+      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_OUT_OF_MEMORY", ERR_OUT_OF_MEMORY);
+      printErrorIntoConsole(&debugLogInfo);
+      return ERR_OUT_OF_MEMORY;
+   }
+
+   *treeNode = memory;
+
+   return ERR_OK;
+}
+
 static const char* getNodeName(NodeType type){
 
-   switch (type){
+   switch(type){
 
       case NODE_LITERAL: return "LITERAL";
 
@@ -40,21 +55,6 @@ static const char* getNodeName(NodeType type){
    }
 
    return "UNKNOWN";
-}
-
-static ErrorCode allocateMemoryForNode(Node** treeNode){
-
-   Node *memory = (Node *)calloc(1, sizeof(Node));
-   if(memory == NULL){
-      error_debug debugLogInfo = {};
-      ERROR_STRUCT_FORMAT(&debugLogInfo, __func__, __LINE__, "ERR_OUT_OF_MEMORY", ERR_OUT_OF_MEMORY);
-      printErrorIntoConsole(&debugLogInfo);
-      return ERR_OUT_OF_MEMORY;
-   }
-
-   *treeNode = memory;
-
-   return ERR_OK;
 }
 
 void destroyBinaryTree(BinaryTree_t* binaryTree){
