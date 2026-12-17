@@ -50,7 +50,7 @@ struct Node{
     Node *left;
     Node *right;
 
-    char params[MAX_PARAMS][MAX_NAME_LENGTH]; //for functions
+    char params[MAX_PARAMS][MAX_NAME_LENGTH];
     size_t paramCount;
 };
 

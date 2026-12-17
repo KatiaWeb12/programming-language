@@ -1,3 +1,12 @@
+#include <stdio.h>
+#include <stdint.h>
+#include <time.h>
+#include <stddef.h>
+
+#include "../../../../../../DED-C_Tasks/universal-features/error.h"
+#include "../../../../../../DED-C_Tasks/universal-features/colors.h"
+#include "../../../../../../DED-C_Tasks/universal-features/useful-functions.h"
+
 const size_t MAX_NAMES = 1024;
 const size_t MAX_NAME_LENGTH = 128;
 const size_t MAX_FUNCTIONS = 256;
@@ -38,7 +47,7 @@ enum KeywordTypes{
     KT_draw
 };
 
-enum BuiltinFunction {
+enum BuiltinFunction{
     FUNC_PRINT = 1,
     FUNC_INPUT = 2,
     FUNC_SQRT = 3,
@@ -46,9 +55,29 @@ enum BuiltinFunction {
     FUNC_TO_INT = 5
 };
 
-struct Node{
+enum FamilyStates{
+    childfree,
+    childright,
+    childleft,
+    childboth
+};
+
+struct Header{
+    uint64_t SIGNATURE;
+    uint16_t version;
+    uint32_t name_count;
+};
+
+struct NodeData{
     int64_t value;
-    uint32_t type, operation, family;
+    uint32_t type;
+    uint32_t operation;
+    uint32_t family_state;
+    uint32_t padding;
+};
+
+struct Node{
+    NodeData data;
     struct Node* left;
     struct Node* right;
 };
@@ -65,9 +94,22 @@ struct DefrontendContext{
 
     char names[MAX_NAMES][MAX_NAME_LENGTH];
     unsigned char variables[MAX_NAMES];
-    size_t namesCount, nodesCount, functionsCount;
+    size_t namesCount;
+    size_t nodesCount;
+    size_t functionsCount;
 
     Function functions[MAX_FUNCTIONS];
 };
 
 ErrorCode defrontend(const char* inputFile, const char* outputFile);
+
+static ErrorCode readHeader(FILE* file, Header* header);
+static ErrorCode readNames(FILE* file, DefrontendContext* context);
+static ErrorCode readNode(FILE* file, DefrontendContext* context, Node** result, size_t depth);
+static void destroyNode(Node* node);
+static ErrorCode collectFunctions(DefrontendContext* context, const Node* node);
+static ErrorCode mapFunctions(DefrontendContext* context);
+static ErrorCode writeStatement(DefrontendContext* context, const Node* node, size_t indent);
+static ErrorCode writeExpression(DefrontendContext* context, const Node* node);
+static ErrorCode writeArguments(DefrontendContext* context, const Node* node);
+static ErrorCode writeCall(DefrontendContext* context, const Node* node);

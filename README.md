@@ -15,7 +15,9 @@ g++ -g -Wshadow -Winit-self -Wredundant-decls -Wcast-align -Wundef -Wfloat-equal
 ```
 ```
 .\program.exe programs/kvadratka.txt
+
 .\backend.exe program1.bin generated.asm
+
 .\reverse.exe program1.bin nkt.txt
 ```
 
